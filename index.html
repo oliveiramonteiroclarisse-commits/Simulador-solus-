@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLUS CRM - Treinamento</title>
+<style>
+:root {--bg:#0a1a2f; --bg2:#10243e; --bg3:#0b1c33; --borda:#2b4b7a; --azul:#4a86e8; --azul2:#25549c; --texto:#e0e6ed; --verde:#51cf66; --amarelo:#ffd43b; --vermelho:#ff6b6b;}
+*{margin:0; padding:0; font-family:Arial, sans-serif; box-sizing:border-box;}
+body{background:var(--bg); color:var(--texto); padding:15px;}
+.container{max-width:500px; margin:0 auto; background:var(--bg2); border:2px solid var(--borda); border-radius:6px; padding:15px;}
+h1{text-align:center; color:var(--azul); font-size:18px; margin-bottom:20px;}
+h2{font-size:15px; margin:12px 0 8px; color:#b3d4ff; border-bottom:1px solid var(--borda); padding-bottom:4px;}
+.tela{background:var(--bg3); border:1px solid var(--borda); padding:12px; border-radius:4px; margin-bottom:15px;}
+input, select, textarea{width:100%; padding:8px; margin:6px 0; background:#162b47; border:1px solid #4068a8; color:#fff; border-radius:3px; font-size:14px;}
+button{width:100%; padding:10px; margin:8px 0; background:var(--azul2); border:none; color:white; border-radius:3px; font-size:15px; cursor:pointer;}
+button:hover{background:#3068bf;}
+.resultado{margin-top:10px; padding:10px; background:#132a49; border-left:3px solid var(--azul); border-radius:3px; font-size:14px; line-height:1.5;}
+.status{font-weight:bold;}
+.ativo{color:var(--verde);}
+.pendente{color:var(--amarelo);}
+table{width:100%; border-collapse:collapse; margin:8px 0; font-size:13px;}
+th, td{border:1px solid var(--borda); padding:6px; text-align:left;}
+th{background:#1a3252;}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>SOLUS CRM • TREINAMENTO</h1>
+
+  <div class="tela" id="telaLogin">
+    <h2>🔑 Acesso ao Sistema</h2>
+    <input type="text" id="usuario" placeholder="Usuário: treinamento">
+    <input type="password" id="senha" placeholder="Senha: 123456">
+    <button onclick="entrar()">ENTRAR</button>
+  </div>
+
+  <div class="tela" id="menuPrincipal" style="display:none;">
+    <h2>📋 Menu Principal</h2>
+    <button onclick="mostrar('busca')">1. Buscar Cliente</button>
+    <button onclick="mostrar('identificacao')">2. Identificação Positiva</button>
+    <button onclick="mostrar('cadastro')">3. Alterar Dados</button>
+    <button onclick="mostrar('protocolo')">4. Abrir Protocolo</button>
+    <button onclick="mostrar('carencia')">5. Consultar Carência</button>
+    <button onclick="mostrar('cobertura')">6. Rede Credenciada</button>
+    <button onclick="mostrar('autorizacao')">7. Autorizar Procedimento</button>
+    <button onclick="mostrar('boleto')">8. 2ª Via Boleto</button>
+    <button onclick="mostrar('token')">9. Código Token</button>
+    <button onclick="mostrar('reembolso')">10. Reembolso</button>
+    <button onclick="sair()" style="background:#444;">SAIR</button>
+  </div>
+
+  <div class="tela" id="busca" style="display:none;">
+    <h2>🔍 Buscar Cliente</h2>
+    <select id="tipoBusca">
+      <option>CPF</option><option>Matrícula</option><option>Nome</option>
+    </select>
+    <input type="text" id="valorBusca" placeholder="Ex: 122.353.023-00">
+    <button onclick="buscarCliente()">F5 - Selecionar</button>
+    <button onclick="voltar()">F6 - Voltar</button>
+    <div class="resultado" id="resBusca"></div>
+  </div>
+
+  <div class="tela" id="identificacao" style="display:none;">
+    <h2>✅ Identificação Positiva</h2>
+    <input type="text" id="tel" placeholder="Telefone cadastrado">
+    <input type="text" id="email" placeholder="E-mail cadastrado">
+    <button onclick="confirmar()">Confirmar</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resId"></div>
+  </div>
+
+  <div class="tela" id="cadastro" style="display:none;">
+    <h2>📝 Alterar Dados Cadastrais</h2>
+    <input type="text" id="novoTel" placeholder="Novo telefone">
+    <input type="text" id="novoEmail" placeholder="Novo e-mail">
+    <button onclick="gravarCad()">F5 - Gravar</button>
+    <button onclick="voltar()">F6 - Voltar</button>
+    <div class="resultado" id="resCad"></div>
+  </div>
+
+  <div class="tela" id="protocolo" style="display:none;">
+    <h2>📄 Novo Protocolo</h2>
+    <select id="assunto">
+      <option>Informações sobre plano</option>
+      <option>2ª via de boleto</option>
+      <option>Autorização de exame</option>
+      <option>Alteração cadastral</option>
+      <option>Dúvida sobre carência</option>
+    </select>
+    <textarea id="desc" rows="3" placeholder="Descrição do atendimento"></textarea>
+    <button onclick="gravarProtocolo()">F5 - Gravar</button>
+    <button onclick="voltar()">F6 - Voltar</button>
+    <div class="resultado" id="resProtocolo"></div>
+  </div>
+
+  <div class="tela" id="carencia" style="display:none;">
+    <h2>⏳ Consultar Carência</h2>
+    <button onclick="verCarencia()">Consultar</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resCarencia"></div>
+  </div>
+
+  <div class="tela" id="cobertura" style="display:none;">
+    <h2>🏥 Rede Credenciada</h2>
+    <input type="text" id="proc" placeholder="Ex: Oftalmologia">
+    <button onclick="verRede()">Consultar</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resRede"></div>
+  </div>
+
+  <div class="tela" id="autorizacao" style="display:none;">
+    <h2>🩺 Autorização de Procedimento</h2>
+    <input type="text" value="10101012" readonly>
+    <input type="text" value="Consulta em consultório" readonly>
+    <button onclick="analisar()">Analisar e Liberar</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resGuia"></div>
+  </div>
+
+  <div class="tela" id="boleto" style="display:none;">
+    <h2>💳 2ª Via de Boleto</h2>
+    <select id="mes">
+      <option>07/2026</option><option>06/2026</option><option>05/2026</option>
+    </select>
+    <button onclick="gerarBoleto()">Gerar Boleto</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resBoleto"></div>
+  </div>
+
+  <div class="tela" id="token" style="display:none;">
+    <h2>🔐 Código Token</h2>
+    <select id="envio">
+      <option>SMS: (99) 98449-2545</option>
+      <option>E-mail: alaideraizza@gmail.com</option>
+    </select>
+    <button onclick="gerarToken()">Enviar Código</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resToken"></div>
+  </div>
+
+  <div class="tela" id="reembolso" style="display:none;">
+    <h2>💸 Solicitar Reembolso</h2>
+    <input type="text" placeholder="Valor pago: R$ 180,00">
+    <button onclick="solicitar()">Registrar Solicitação</button>
+    <button onclick="voltar()">Voltar</button>
+    <div class="resultado" id="resReembolso"></div>
+  </div>
+
+</div>
+
+<script>
+function entrar(){
+  if(document.getElementById('usuario').value==='treinamento' && document.getElementById('senha').value==='123456'){
+    document.getElementById('telaLogin').style.display='none';
+    document.getElementById('menuPrincipal').style.display='block';
+  }else alert('⚠️ Usuário e senha: treinamento / 123456');
+}
+function mostrar(id){document.querySelectorAll('.tela').forEach(t=>t.style.display='none'); document.getElementById(id).style.display='block';}
+function voltar(){mostrar('menuPrincipal');}
+function sair(){location.reload();}
+
+function buscarCliente(){
+  document.getElementById('resBusca').innerHTML = `✅ Beneficiário Encontrado<br><br>
+  <table>
+  <tr><td><strong>Nome:</strong></td><td>Italo Ramon Silva Araújo</td></tr>
+  <tr><td><strong>CPF:</strong></td><td>122.353.023-00</td></tr>
+  <tr><td><strong>Plano:</strong></td><td>GOLD COM OBSTETRÍCIA</td></tr>
+  <tr><td><strong>Situação:</strong></td><td class="ativo">ATIVO</td></tr>
+  </table>`;
+}
+function confirmar(){
+  const t = document.getElementById('tel').value;
+  const e = document.getElementById('email').value;
+  if(t.includes('98449') || e.includes('gmail')){
+    document.getElementById('resId').innerHTML = '✅ Identificação POSITIVA confirmada. Pode prosseguir.';
+  }else{
+    document.getElementById('resId').innerHTML = '❌ Dados não conferem. Solicite outros dados.';
+  }
+}
+function gravarCad(){
+  document.getElementById('resCad').innerHTML = '✅ Dados cadastrais atualizados com sucesso.';
+}
+function gravarProtocolo(){
+  const assunto = document.getElementById('assunto').value;
+  const desc = document.getElementById('desc').value;
+  const protocolo = `337510-${new Date().getFullYear()}${('0'+(new Date().getMonth()+1)).slice(-2)}${('0'+new Date().getDate()).slice(-2)}-${Math.floor(Math.random()*9000+1000)}`;
+  document.getElementById('resProtocolo').innerHTML = `✅ Protocolo registrado<br><br>
+  Nº: <strong>${protocolo}</strong><br>
+  Assunto: ${assunto}<br>
+  Descrição: ${desc || 'Sem observações adicionais'}<br>
+  Status: ABERTO`;
+}
+function verCarencia(){
+  document.getElementById('resCarencia').innerHTML = `📋 Carências do Plano<br><br>
+  M0 - Urgência/Emergência: Cumprida<br>
+  M1 - Consultas e Exames Básicos: Cumprida<br>
+  M2 - Exames Especiais: Cumprida<br>
+  M3 - Internação: Cumprida<br>
+  M4 - Parto/Obstetrícia: <span class="pendente">120 dias restantes</span>`;
+}
+function verRede(){
+  document.getElementById('resRede').innerHTML = `🏥 Rede Credenciada<br><br>
+  ✅ Oftalmologia: Vilar Hospital de Olhos<br>
+  ✅ Urgência: Hospital Santa Maria, Prontomed Adulto<br>
+  ✅ Pediatria: Prontomed Infantil<br>
+  ✅ Abrangência: Teresina, Picos, Floriano, Parnaíba`;
+}
+function analisar(){
+  document.getElementById('resGuia').innerHTML = `✅ Análise Concluída<br><br>
+  Procedimento: 10101012 - Consulta<br>
+  Cobertura: Prevista no plano<br>
+  Carência: Cumprida<br>
+  Status: LIBERADA<br>
+  Código da guia: 112547344`;
+}
+function gerarBoleto(){
+  const mes = document.getElementById('mes').value;
+  document.getElementById('resBoleto').innerHTML = `💵 Boleto Gerado<br><br>
+  Valor: R$ 662,28<br>
+  Competência: ${mes}<br>
+  Vencimento: 20/${mes}<br>
+  Enviado para e-mail e SMS`;
+}
+function gerarToken(){
+  const cod = Math.floor(Math.random()*900000+100000);
+  document.getElementById('resToken').innerHTML = `🔐 Código Token<br><br>
+  Código: <strong>${cod}</strong><br>
+  Enviado para: ${document.getElementById('envio').value}<br>
+  Validade: 15 minutos`;
+}
+function solicitar(){
+  document.getElementById('resReembolso').innerHTML = `✅ Solicitação Registrada<br><br>
+  Prazo de análise: até 10 dias úteis<br>
+  Previsão de pagamento: até 30 dias após aprovação`;
+}
+</script>
+</body>
+</html>
